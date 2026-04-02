@@ -14,10 +14,12 @@ services:
       - challenge-network
 
   challenge:
-    image: php:8.2-cli
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: coding-challenge-app
     volumes:
-      - ./challenge:/app
+      - .:/app
     working_dir: /app
     networks:
       - challenge-network

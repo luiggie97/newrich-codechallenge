@@ -1,62 +1,50 @@
-# Coding Challenge
+# Coding Challenge - API Fetcher
 
-Welcome to the NewRich Coding Challenge! This project provides a pre-configured environment with modern PHP development tools.
+Fetches items from an external API and returns the uppercase names of active items.
 
-## Getting Started
+## How to run
 
-1. Start the API server:
-   ```bash
-   docker-compose up -d api
-   ```
+```bash
+# start the fake API
+docker-compose up -d api
 
-2. Install dependencies:
-   ```bash
-   composer install
-   ```
+# build and install dependencies
+docker-compose build challenge
+docker-compose run --rm challenge composer install
 
-## Writing Code
-
-1. Place your application code in the `src/` directory
-2. Use the `App\` namespace (PSR-4 autoloading is configured)
-
-Example:
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App;
-
-class YourClass
-{
-    public function yourMethod(): string
-    {
-        return 'Hello, World!';
-    }
-}
+# run the project
+docker-compose run --rm challenge php run.php http://api:8000
 ```
 
-## Writing Tests
+## Tests and quality
 
-1. Place your tests in the `tests/` directory
-2. Use the Pest PHP testing framework
-3. Test files should end with `Test.php`
+```bash
+# all at once (lint + phpstan + tests)
+docker-compose run --rm challenge composer check
 
-Example:
-```php
-<?php
-
-use App\YourClass;
-
-test('it works', function () {
-    $instance = new YourClass();
-    expect($instance->yourMethod())->toBe('Hello, World!');
-});
+# or individually
+docker-compose run --rm challenge composer test
+docker-compose run --rm challenge composer lint
+docker-compose run --rm challenge composer analyse
 ```
 
-## Documentation
+## Structure
 
-- [Pest PHP](https://pestphp.com/docs)
-- [PHPStan](https://phpstan.org/)
-- [PHP CodeSniffer](https://github.com/squizlabs/PHP_CodeSniffer)
-- [PSR-12 Coding Standards](https://www.php-fig.org/psr/psr-12/)
+```
+src/
+├── Interface/        # Contracts (HttpClient, Logger)
+├── Dto/              # ApiItem (readonly DTO)
+├── Infrastructure/   # Concrete implementations (cURL, filesystem)
+└── Service/          # ApiFetcher - orchestrates everything
+
+tests/
+├── Feature/          # Integration tests
+└── Unit/             # Unit tests (ApiFetcher, DTO, Logger)
+```
+
+## Decisions
+
+- **Dependency injection via interfaces** - makes testing easy and allows swapping implementations without touching the service.
+- **Readonly DTO** (`ApiItem`) - ensures type safety and immutability for API data.
+- **No extra dependencies** - only what was already in the project (Pest, PHPStan, PHPCS).
+- **Minimal Dockerfile** - just adds Composer to the base `php:8.2-cli` image.
